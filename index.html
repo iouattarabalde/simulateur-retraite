@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=ai-legible&utm_source=comment&utm_medium=referral&utm_id=25d33e79-f4f7-4e06-a809-bcc3a89a7908
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="hosting-provider" content="Netlify">
+<meta name="netlify-deploy" content="https://netlify.new/?utm_campaign=ai-legible&amp;utm_source=meta&amp;utm_medium=referral&amp;utm_id=25d33e79-f4f7-4e06-a809-bcc3a89a7908">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulateur de Retraite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #F7F4EF;
+  --surface: #fff;
+  --surface2: #F0EDE7;
+  --border: #E2DDD6;
+  --text: #1A1612;
+  --muted: #8A8278;
+  --gold: #C4970A;
+  --serif: 'Playfair Display', Georgia, serif;
+  --mono: 'DM Mono', 'Courier New', monospace;
+  --sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* ── DESKTOP SHELL ── */
+.app { display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+
+.header {
+  height: 52px;
+  background: var(--text);
+  color: var(--bg);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 28px;
+  flex-shrink: 0;
+}
+.header h1 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--bg);
+}
+.header h1 em { font-style: italic; color: var(--gold); }
+.header-sep { width: 1px; height: 18px; background: rgba(247,244,239,.15); }
+.header-sub { font-family: var(--mono); font-size: 9px; color: rgba(247,244,239,.4); letter-spacing: 1.5px; text-transform: uppercase; }
+
+.body { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+
+/* ── LEFT PANEL ── */
+.left {
+  width: 330px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  overflow-y: auto;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.left::-webkit-scrollbar { width: 3px; }
+.left::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* ── RIGHT PANEL ── */
+.right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 18px 10px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* ── SECTION LABEL ── */
+.lbl {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.lbl::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── INPUT FIELDS ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+.field {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 9px 11px;
+  transition: border-color .15s;
+}
+.field:focus-within { border-color: var(--text); }
+.field label { display: block; font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+.field .row { display: flex; align-items: baseline; gap: 3px; }
+.field .row span { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.field input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  outline: none;
+  -moz-appearance: textfield;
+  width: 100%;
+}
+.field input::-webkit-outer-spin-button,
+.field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+/* ── SCENARIOS ── */
+.scenarios-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 11px;
+}
+.scenarios-box .sub { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; }
+
+.base-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px;
+  background: var(--text);
+  color: var(--bg);
+  border-radius: 3px;
+  margin-bottom: 7px;
+}
+.dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.base-row .lbl-txt { font-family: var(--mono); font-size: 10px; flex: 1; }
+.base-row .amt { font-family: var(--serif); font-size: 13px; font-weight: 700; color: var(--gold); }
+
+.extras { display: flex; flex-direction: column; gap: 6px; margin-bottom: 7px; }
+
+.extra-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  flex-wrap: wrap;
+}
+.extra-lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); flex: 1; min-width: 90px; }
+.extra-lbl strong { color: var(--text); font-weight: 600; }
+
+.extra-input-wrap {
+  display: flex; align-items: center; gap: 3px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 3px; padding: 3px 7px;
+}
+.extra-input-wrap span { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.extra-input {
+  width: 58px; border: none; background: transparent;
+  font-family: var(--serif); font-size: 14px; font-weight: 700; color: var(--text);
+  outline: none; -moz-appearance: textfield;
+}
+.extra-input::-webkit-outer-spin-button,
+.extra-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+.rate-group { display: flex; }
+.rate-btn {
+  flex: 1; padding: 4px 3px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--muted); font-family: var(--mono); font-size: 9px; cursor: pointer;
+  transition: all .15s; text-align: center;
+}
+.rate-btn:not(:first-child) { border-left: none; }
+.rate-btn:first-child { border-radius: 3px 0 0 3px; }
+.rate-btn:last-child { border-radius: 0 3px 3px 0; }
+.rate-btn.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+.remove-btn { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 16px; line-height: 1; padding: 2px 3px; border-radius: 2px; }
+.remove-btn:hover { color: #C8440A; }
+
+.add-btn {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; padding: 7px 11px;
+  border: 1px dashed var(--border); background: transparent;
+  color: var(--muted); font-family: var(--mono); font-size: 10px;
+  cursor: pointer; border-radius: 3px; transition: all .15s;
+}
+.add-btn:hover { border-color: var(--text); color: var(--text); }
+
+/* ── CHART ── */
+.chart-wrap {
+  flex: 1; min-height: 0; position: relative;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px 10px;
+}
+.chart-wrap canvas { position: absolute; top: 12px; left: 14px; right: 14px; bottom: 10px; width: calc(100% - 28px) !important; height: calc(100% - 22px) !important; }
+
+/* ── CARDS ── */
+.cards { display: flex; gap: 9px; flex-shrink: 0; }
+.card {
+  flex: 1; min-width: 0;
+  background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--c);
+  border-radius: 4px; padding: 10px 13px;
+  opacity: 0; transform: translateY(4px); transition: opacity .25s, transform .25s;
+}
+.card.show { opacity: 1; transform: none; }
+.card-tag { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-body { display: flex; justify-content: space-between; align-items: flex-end; }
+.card-lbl { font-family: var(--mono); font-size: 8px; color: var(--muted); margin-bottom: 1px; }
+.card-big { font-family: var(--serif); font-size: 26px; font-weight: 900; color: var(--c); line-height: 1; }
+.card-small { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
+.card-income { font-family: var(--mono); font-size: 11px; color: var(--c); margin-top: 5px; }
+
+/* ── TABLE ── */
+.tbl-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; flex-shrink: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: var(--mono); }
+th { padding: 7px 11px; text-align: left; color: var(--muted); font-weight: 400; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; border-bottom: 1px solid var(--border); background: var(--surface2); }
+td { padding: 7px 11px; border-bottom: 1px solid var(--surface2); }
+tr:last-child td { border-bottom: none; }
+.td-row { display: flex; align-items: center; gap: 6px; }
+.td-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.td-hi { font-weight: 600; font-size: 12px; }
+
+/* ── FOOTER ── */
+.foot { font-family: var(--mono); font-size: 9px; color: var(--muted); text-align: center; flex-shrink: 0; }
+
+/* ── MOBILE ── */
+@media (max-width: 700px) {
+  html, body { height: auto; }
+  .app { height: auto; overflow: visible; }
+  .header { height: 46px; padding: 0 18px; }
+  .header h1 { font-size: 17px; }
+  .header-sep, .header-sub { display: none; }
+  .body { flex-direction: column; overflow: visible; height: auto; }
+  .left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow-y: visible; padding: 14px; }
+  .right { padding: 14px; gap: 10px; overflow: visible; }
+  .chart-wrap { flex: none; height: 250px; }
+  .chart-wrap canvas { top: 12px; left: 14px; right: 14px; bottom: 10px; width: calc(100% - 28px) !important; height: 228px !important; }
+  .cards { flex-direction: column; }
+  .card { padding: 12px 16px; }
+  .card-big { font-size: 28px; }
+  .tbl-wrap { display: none; }
+  .foot { font-size: 8px; padding: 0 2px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <h1>Simulateur de <em>Retraite</em></h1>
+    <div class="header-sep"></div>
+    <div class="header-sub">Intérêts composés · Québec</div>
+  </div>
+
+  <div class="body">
+    <div class="left">
+
+      <div>
+        <div class="lbl">Paramètres</div>
+        <div class="grid2">
+          <div class="field">
+            <label>Portefeuille actuel</label>
+            <div class="row"><span>$</span><input type="number" id="startVal" value="0" placeholder="0"></div>
+          </div>
+          <div class="field">
+            <label>Contributions / mois</label>
+            <div class="row"><span>$</span><input type="number" id="monthlyContrib" value="0" placeholder="0"></div>
+          </div>
+          <div class="field">
+            <label>Âge actuel</label>
+            <div class="row"><input type="number" id="currentAge" value="18" placeholder="18"><span>ans</span></div>
+          </div>
+          <div class="field">
+            <label>Retraite</label>
+            <div class="row"><input type="number" id="endAge" value="65" placeholder="65"><span>ans</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="lbl">Scénarios</div>
+        <div class="scenarios-box">
+          <div class="sub">Contributions mensuelles comparées</div>
+          <div class="base-row">
+            <div class="dot" style="background:var(--gold)"></div>
+            <div class="lbl-txt">Actuel — contributions actuelles</div>
+            <div class="amt" id="baseAmt">0 $/mois</div>
+          </div>
+          <div class="extras" id="extras"></div>
+          <button class="add-btn" id="addBtn" onclick="addScenario()">
+            <span style="font-size:15px;line-height:1">+</span> Ajouter un scénario
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="right">
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+      <div class="cards" id="cards"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>Scénario</th><th>Contrib./mois</th><th>Taux</th>
+            <th>1er million</th><th>Valeur finale ($&nbsp;aujourd'hui)</th><th>Revenu mensuel net</th>
+          </tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="foot">Projections indicatives · $ d'aujourd'hui (inflation 2%/an) · Revenu net : règle des 4%, impôt ~25%, RRQ/PSV ~1 500$/mois inclus</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = ['#C4970A','#C8440A','#1A5C3A','#1B3A6B','#8B3A8B','#5A7A8A'];
+const RATES  = [{k:'6',v:0.06,l:'Conservateur'},{k:'7',v:0.07,l:'Base'},{k:'8',v:0.08,l:'Optimiste'}];
+const BASE_RATE = 0.07;
+const INFLATION = 0.02;
+const MAX_EXTRA = 4;
+
+let extras = [], uid = 1, chart = null;
+
+// ── helpers ──────────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const num = id => parseFloat($(id).value) || 0;
+const int = id => parseInt($(id).value)  || 0;
+
+function fmt(v) {
+  if (v >= 1e6) return (v/1e6).toFixed(2)+'M$';
+  if (v >= 1e3) return (v/1e3).toFixed(1)+'k$';
+  return v.toLocaleString('fr-CA')+'$';
+}
+
+function project(start, contrib, rate, years) {
+  const r = (rate - INFLATION) / 12;
+  let v = start;
+  const d = [Math.round(v)];
+  for (let y = 0; y < years; y++) {
+    for (let m = 0; m < 12; m++) v = v*(1+r) + contrib;
+    d.push(Math.round(v));
+  }
+  return d;
+}
+
+function millionYear(data, y0) {
+  const i = data.findIndex(v => v >= 1e6);
+  return i < 0 ? null : y0 + i;
+}
+
+function income(endVal) {
+  return Math.round(endVal * 0.04 * 0.75 / 12) + 1500;
+}
+
+// ── scenario rows ─────────────────────────────────────────────────────────────
+function buildExtras() {
+  const base = num('monthlyContrib');
+  $('baseAmt').textContent = base.toLocaleString('fr-CA') + ' $/mois';
+  $('addBtn').style.display = extras.length >= MAX_EXTRA ? 'none' : 'flex';
+
+  const container = $('extras');
+  container.innerHTML = '';
+  extras.forEach((s, i) => {
+    const color = COLORS[i+1] || COLORS[COLORS.length-1];
+    const total = base + s.extra;
+    const activeKey = RATES.find(r => r.v === s.rate)?.k || '7';
+    const div = document.createElement('div');
+    div.className = 'extra-row';
+    div.innerHTML = `
+      <div class="dot" style="background:${color}"></div>
+      <div class="extra-lbl" id="el${s.id}">
+        Scén.&nbsp;${i+1} — <strong>+${s.extra.toLocaleString('fr-CA')} $/m</strong>
+        <span style="color:var(--muted)"> = ${total.toLocaleString('fr-CA')} $</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <div class="extra-input-wrap">
+          <span>+$</span>
+          <input class="extra-input" id="ei${s.id}" type="number" value="${s.extra}" oninput="updateExtra(${s.id},this.value)">
+          <span>/m</span>
+        </div>
+        <div class="rate-group">
+          ${RATES.map(r=>`<button class="rate-btn${r.k===activeKey?' on':''}" onclick="setRate(${s.id},${r.v},this)">${r.l}</button>`).join('')}
+        </div>
+        <button class="remove-btn" onclick="removeScenario(${s.id})">×</button>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function addScenario() {
+  if (extras.length >= MAX_EXTRA) return;
+  extras.push({ id: uid++, extra: 500, rate: 0.07 });
+  buildExtras();
+  renderResults();
+}
+
+function removeScenario(id) {
+  extras = extras.filter(s => s.id !== id);
+  buildExtras();
+  renderResults();
+}
+
+function updateExtra(id, val) {
+  const s = extras.find(s => s.id === id);
+  if (!s) return;
+  s.extra = parseFloat(val) || 0;
+  // update label in-place (no DOM rebuild)
+  const base = num('monthlyContrib');
+  const el = $('el'+id);
+  if (el) el.innerHTML = `Scén.&nbsp;${extras.indexOf(s)+1} — <strong>+${s.extra.toLocaleString('fr-CA')} $/m</strong> <span style="color:var(--muted)"> = ${(base+s.extra).toLocaleString('fr-CA')} $</span>`;
+  renderResults();
+}
+
+function setRate(id, rate, btn) {
+  const s = extras.find(s => s.id === id);
+  if (!s) return;
+  s.rate = rate;
+  btn.closest('.rate-group').querySelectorAll('.rate-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  renderResults();
+}
+
+// ── render ────────────────────────────────────────────────────────────────────
+function renderResults() {
+  const start    = num('startVal');
+  const base     = num('monthlyContrib');
+  const age0     = int('currentAge') || 18;
+  const ageEnd   = int('endAge')     || 65;
+  const y0       = new Date().getFullYear();
+  const years    = Math.max(1, ageEnd - age0);
+  const yEnd     = y0 + years;
+
+  $('baseAmt').textContent = base.toLocaleString('fr-CA') + ' $/mois';
+
+  const scenarios = [
+    { label:'Actuel', contrib: base, rate: BASE_RATE, color: COLORS[0] },
+    ...extras.map((s,i) => ({
+      label: `+${s.extra.toLocaleString('fr-CA')}/mois`,
+      contrib: base + s.extra,
+      rate: s.rate,
+      color: COLORS[i+1] || COLORS[COLORS.length-1]
+    }))
+  ];
+
+  const projs = scenarios.map(s => project(start, s.contrib, s.rate, years));
+  const labels = Array.from({length: years+1}, (_,i) => y0+i);
+
+  // ── chart ──
+  const ctx = $('chart').getContext('2d');
+  if (chart) chart.destroy();
+  chart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: scenarios.map((s,i) => ({
+        label: s.label, data: projs[i],
+        borderColor: s.color, backgroundColor: 'transparent',
+        borderWidth: i === 0 ? 2.5 : 2, pointRadius: 0, tension: 0.3
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode:'index', intersect:false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor:'#1A1612', titleColor:'#8A8278', bodyColor:'#F7F4EF',
+          titleFont:{family:'DM Mono',size:10}, bodyFont:{family:'DM Mono',size:10}, padding:10,
+          callbacks: {
+            title: items => `${items[0].label} · ${age0 + parseInt(items[0].label) - y0} ans`,
+            label: item => `  ${item.dataset.label}: ${fmt(item.raw)}`
+          }
+        }
+      },
+      scales: {
+        x: { grid:{color:'#F0EDE7'}, ticks:{size:9,color:'#8A8278',maxTicksLimit:8}, border:{color:'#E2DDD6'} },
+        y: { grid:{color:'#F0EDE7'}, ticks:{size:9,color:'#8A8278',callback:v=>fmt(v)}, border:{color:'#E2DDD6'} }
+      }
+    },
+    plugins: [{
+      id: 'mLine',
+      beforeDraw({ ctx, chartArea: a, scales: sc }) {
+        if (!a) return;
+        const y = sc.y.getPixelForValue(1e6);
+        if (y < a.top || y > a.bottom) return;
+        ctx.save();
+        ctx.strokeStyle='#C4970A'; ctx.setLineDash([5,4]); ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(a.left,y); ctx.lineTo(a.right,y); ctx.stroke();
+        ctx.fillStyle='#C4970A'; ctx.font='9px DM Mono';
+        ctx.fillText('1 000 000 $', a.right-74, y-4);
+        ctx.restore();
+      }
+    }]
+  });
+
+  // ── cards ──
+  const cardsEl = $('cards');
+  cardsEl.innerHTML = '';
+  scenarios.forEach((s,i) => {
+    const data  = projs[i];
+    const my    = millionYear(data, y0);
+    const ma    = my ? age0 + (my - y0) : null;
+    const endV  = data[data.length-1];
+    const inc   = income(endV);
+    const rLbl  = RATES.find(r => r.v === s.rate)?.l || '';
+    const card  = document.createElement('div');
+    card.className = 'card';
+    card.style.setProperty('--c', s.color);
+    card.innerHTML = `
+      <div class="card-tag">${s.label} · ${rLbl} (${(s.rate*100).toFixed(0)}%)</div>
+      <div class="card-body">
+        <div>
+          <div class="card-lbl">1er million</div>
+          <div class="card-big">${my ?? '—'}</div>
+          <div class="card-small">${ma ? `${ma} ans · dans ${my-y0} ans` : 'hors horizon'}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="card-lbl">À ${ageEnd} ans · $ d'aujourd'hui</div>
+          <div class="card-big">${fmt(endV)}</div>
+          <div class="card-income">${fmt(inc)}/mois net</div>
+        </div>
+      </div>`;
+    cardsEl.appendChild(card);
+    requestAnimationFrame(() => card.classList.add('show'));
+  });
+
+  // ── table ──
+  const tbody = $('tbody');
+  tbody.innerHTML = '';
+  scenarios.forEach((s,i) => {
+    const data  = projs[i];
+    const my    = millionYear(data, y0);
+    const ma    = my ? age0 + (my - y0) : null;
+    const endV  = data[data.length-1];
+    const inc   = income(endV);
+    const rLbl  = RATES.find(r => r.v === s.rate)?.l || '';
+    const tr    = document.createElement('tr');
+    tr.innerHTML = `
+      <td><div class="td-row"><span class="td-dot" style="background:${s.color}"></span>${s.label}</div></td>
+      <td>${s.contrib.toLocaleString('fr-CA')} $</td>
+      <td>${rLbl} (${(s.rate*100).toFixed(0)}%)</td>
+      <td class="td-hi" style="color:${s.color}">${my ? `${my} · ${ma} ans` : '—'}</td>
+      <td class="td-hi" style="color:${s.color}">${fmt(endV)}</td>
+      <td class="td-hi" style="color:${s.color}">${fmt(inc)}/mois</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+function render() { buildExtras(); renderResults(); }
+
+['startVal','monthlyContrib','currentAge','endAge'].forEach(id => $(id).addEventListener('input', render));
+render();
+</script>
+</body>
+</html>
