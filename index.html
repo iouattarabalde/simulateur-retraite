@@ -254,6 +254,16 @@ details.detail summary:hover { color: var(--text); }
 .detail-fields .field label { color: var(--muted); }
 .detail-hint { font-family: var(--mono); font-size: 8px; color: var(--muted); text-transform: none; letter-spacing: 0; opacity: .75; }
 
+/* ── RÉINITIALISATION ── */
+.reset-btn {
+  align-self: flex-start; padding: 0; border: none; background: none;
+  border-bottom: 1px solid transparent;
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; transition: color .15s, border-color .15s;
+}
+.reset-btn:hover { color: var(--text); border-bottom-color: var(--border); }
+.reset-btn:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+
 /* ── INFOBULLES ── */
 .field-head { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
 .field-head label { margin-bottom: 0; }
@@ -413,7 +423,7 @@ tr:last-child td { border-bottom: none; }
           <div class="freedom-num" id="freedomNum">—</div>
           <div class="freedom-sub">Règle des 4 % · impôt ~25 % · hors RRQ/PSV</div>
 
-          <details class="detail">
+          <details class="detail" id="spendDetail">
             <summary>Détailler mes dépenses</summary>
             <div class="detail-fields">
               <div class="field">
@@ -474,6 +484,8 @@ tr:last-child td { border-bottom: none; }
         </div>
       </div>
 
+      <button type="button" class="reset-btn" id="resetBtn" onclick="resetAll()">Réinitialiser</button>
+
     </div>
 
     <div class="right">
@@ -508,6 +520,10 @@ const GOV_INCOME   = 1500;   // RRQ + PSV à 65 ans, $/mois
 const SEARCH_YEARS = 60;     // horizon de recherche des jalons (indépendant du graphique)
 const LEVERS = { contrib: 200, spend: 300, rate: 0.01 };
 const RATIOS = { rent: 0.35, fixed: 0.65, salary: 1.15 };
+
+const STORE_KEY = 'simulateur-retraite:v1';
+const FIELDS = ['startVal','monthlyContrib','currentAge','endAge',
+                'monthlySpend','rentAmt','fixedAmt','salaryAmt'];
 
 let extras = [], uid = 1, chart = null;
 
@@ -898,9 +914,56 @@ function renderResults() {
   // ── jalons + leviers : scénario de base uniquement ──
   renderMilestones(ctx0);
   renderLevers(ctx0);
+
+  save();   // tout changement d'état passe ici
 }
 
 function render() { buildExtras(); renderResults(); }
+
+// ── persistance ───────────────────────────────────────────────────────────────
+// localStorage peut lever (navigation privée, stockage bloqué) : la page doit
+// rester pleinement fonctionnelle sans persistance, jamais planter à cause d'elle.
+function save() {
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify({
+      v: 1,
+      // on stocke la CHAÎNE brute, pas un nombre calculé : un sous-champ laissé
+      // vide doit le rester au rechargement, sinon le ratio se fige en dur
+      fields: Object.fromEntries(FIELDS.map(id => [id, $(id).value])),
+      extras: extras.map(s => ({ extra: s.extra, rate: s.rate })),
+      detail: $('spendDetail').open
+    }));
+  } catch (e) { /* stockage indisponible : on continue sans sauvegarder */ }
+}
+
+function load() {
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }
+  catch (e) { return; }                       // JSON corrompu ou accès refusé
+  if (!d || d.v !== 1) return;                // version inconnue : on ignore
+
+  if (d.fields) FIELDS.forEach(id => {
+    const v = d.fields[id];
+    if (typeof v === 'string') $(id).value = v;
+  });
+
+  if (Array.isArray(d.extras)) {
+    extras = d.extras.slice(0, MAX_EXTRA).map(e => ({
+      id: uid++,
+      extra: Number.isFinite(+e.extra) ? +e.extra : 500,
+      // un taux hors des trois proposés casserait la sélection : on retombe sur la base
+      rate: RATES.some(r => r.v === +e.rate) ? +e.rate : BASE_RATE
+    }));
+  }
+
+  if (d.detail === true) $('spendDetail').open = true;
+}
+
+function resetAll() {
+  if (!confirm('Réinitialiser toutes les valeurs ?')) return;
+  try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+  location.reload();
+}
 
 // ── infobulles : une seule ouverte à la fois ─────────────────────────────────
 function closeTips(except) {
@@ -924,8 +987,10 @@ document.addEventListener('click', e => {
 
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTips(); });
 
-['startVal','monthlyContrib','currentAge','endAge','monthlySpend','rentAmt','fixedAmt','salaryAmt']
-  .forEach(id => $(id).addEventListener('input', render));
+FIELDS.forEach(id => $(id).addEventListener('input', render));
+$('spendDetail').addEventListener('toggle', save);   // n'appelle pas render()
+
+load();
 render();
 </script>
 </body>
