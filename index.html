@@ -82,8 +82,10 @@ html, body {
   flex-direction: column;
   padding: 14px 18px 10px;
   gap: 10px;
-  overflow: hidden;
+  overflow-y: auto;
 }
+.right::-webkit-scrollbar { width: 3px; }
+.right::-webkit-scrollbar-thumb { background: var(--border); }
 
 /* ── SECTION LABEL ── */
 .lbl {
@@ -204,7 +206,7 @@ html, body {
 
 /* ── CHART ── */
 .chart-wrap {
-  flex: 1; min-height: 0; position: relative;
+  flex: 1 0 260px; min-height: 260px; position: relative;
   background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px 10px;
 }
 .chart-wrap canvas { position: absolute; top: 12px; left: 14px; right: 14px; bottom: 10px; width: calc(100% - 28px) !important; height: calc(100% - 22px) !important; }
@@ -224,6 +226,70 @@ html, body {
 .card-big { font-family: var(--serif); font-size: 26px; font-weight: 900; color: var(--c); line-height: 1; }
 .card-small { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: 2px; }
 .card-income { font-family: var(--mono); font-size: 11px; color: var(--c); margin-top: 5px; }
+
+/* ── FREEDOM NUMBER (left panel) ── */
+.freedom-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 11px 13px;
+}
+.freedom-num { font-family: var(--serif); font-size: 30px; font-weight: 900; color: var(--gold); line-height: 1; margin-top: 11px; }
+.freedom-num.empty { color: var(--border); }
+.freedom-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 4px; }
+.freedom-box .field { margin-bottom: 0; }
+
+details.detail { margin-top: 11px; border-top: 1px solid var(--surface2); padding-top: 9px; }
+details.detail summary {
+  font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 5px;
+}
+details.detail summary::-webkit-details-marker { display: none; }
+details.detail summary::before { content: '\25B8'; transition: transform .15s; font-size: 8px; }
+details.detail[open] summary::before { transform: rotate(90deg); }
+details.detail summary:hover { color: var(--text); }
+.detail-fields { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
+.detail-fields .field input { font-size: 15px; }
+.detail-fields .field label { color: var(--muted); }
+.detail-hint { font-family: var(--mono); font-size: 8px; color: var(--muted); text-transform: none; letter-spacing: 0; opacity: .75; }
+
+/* ── MILESTONE TIMELINE ── */
+.ms-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  padding: 12px 14px 10px; flex-shrink: 0;
+}
+.ms-head { font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.ms-list { position: relative; }
+.ms-list::before {
+  content: ''; position: absolute; left: 4px; top: 8px; bottom: 8px;
+  width: 1px; background: var(--border);
+}
+.ms-row { display: flex; align-items: flex-start; gap: 11px; padding: 4px 0; position: relative; }
+.ms-dot {
+  width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; margin-top: 3px;
+  border: 1.5px solid var(--border); background: var(--surface); z-index: 1;
+}
+.ms-date { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 92px; flex-shrink: 0; white-space: nowrap; }
+.ms-labels { font-family: var(--sans); font-size: 12px; font-weight: 300; min-width: 0; }
+.ms-labels div + div { margin-top: 2px; }
+
+.ms-row.done .ms-dot { background: var(--muted); border-color: var(--muted); }
+.ms-row.done .ms-date, .ms-row.done .ms-labels { color: var(--muted); }
+.ms-row.next .ms-dot { background: var(--gold); border-color: var(--gold); box-shadow: 0 0 0 3px rgba(196,151,10,.15); }
+.ms-row.next .ms-date { color: var(--gold); }
+.ms-row.next .ms-labels { font-weight: 500; }
+.ms-hero { font-family: var(--serif); font-size: 15px; font-weight: 700; color: var(--gold); }
+.ms-never { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--surface2); }
+.ms-never .ms-head { margin-bottom: 5px; }
+.ms-never div { font-family: var(--sans); font-size: 11px; font-weight: 300; color: var(--muted); }
+.ms-empty { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+/* ── LEVERS ── */
+.lev-wrap {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
+  padding: 12px 14px 10px; flex-shrink: 0;
+}
+.lev-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; }
+.lev-row + .lev-row { border-top: 1px solid var(--surface2); }
+.lev-lbl { font-family: var(--sans); font-size: 12px; font-weight: 300; }
+.lev-gain { font-family: var(--mono); font-size: 11px; color: var(--gold); white-space: nowrap; }
 
 /* ── TABLE ── */
 .tbl-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden; flex-shrink: 0; }
@@ -248,12 +314,14 @@ tr:last-child td { border-bottom: none; }
   .body { flex-direction: column; overflow: visible; height: auto; }
   .left { width: 100%; border-right: none; border-bottom: 1px solid var(--border); overflow-y: visible; padding: 14px; }
   .right { padding: 14px; gap: 10px; overflow: visible; }
-  .chart-wrap { flex: none; height: 250px; }
+  .chart-wrap { flex: none; height: 250px; min-height: 0; }
   .chart-wrap canvas { top: 12px; left: 14px; right: 14px; bottom: 10px; width: calc(100% - 28px) !important; height: 228px !important; }
   .cards { flex-direction: column; }
   .card { padding: 12px 16px; }
   .card-big { font-size: 28px; }
   .tbl-wrap { display: none; }
+  .ms-date { width: 84px; font-size: 9px; }
+  .ms-labels { font-size: 12px; }
   .foot { font-size: 8px; padding: 0 2px; }
 }
 </style>
@@ -293,6 +361,36 @@ tr:last-child td { border-bottom: none; }
       </div>
 
       <div>
+        <div class="lbl">Nombre de liberté</div>
+        <div class="freedom-box">
+          <div class="field">
+            <label>Dépenses / mois</label>
+            <div class="row"><span>$</span><input type="number" id="monthlySpend" placeholder="4500"></div>
+          </div>
+          <div class="freedom-num" id="freedomNum">—</div>
+          <div class="freedom-sub">Règle des 4 % · impôt ~25 % · hors RRQ/PSV</div>
+
+          <details class="detail">
+            <summary>Détailler mes dépenses</summary>
+            <div class="detail-fields">
+              <div class="field">
+                <label>Loyer <span class="detail-hint">estimé à 35 %</span></label>
+                <div class="row"><span>$</span><input type="number" id="rentAmt" placeholder="—"></div>
+              </div>
+              <div class="field">
+                <label>Dépenses fixes <span class="detail-hint">estimé à 65 %</span></label>
+                <div class="row"><span>$</span><input type="number" id="fixedAmt" placeholder="—"></div>
+              </div>
+              <div class="field">
+                <label>Salaire net / mois <span class="detail-hint">estimé à 115 %</span></label>
+                <div class="row"><span>$</span><input type="number" id="salaryAmt" placeholder="—"></div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <div>
         <div class="lbl">Scénarios</div>
         <div class="scenarios-box">
           <div class="sub">Contributions mensuelles comparées</div>
@@ -313,16 +411,18 @@ tr:last-child td { border-bottom: none; }
     <div class="right">
       <div class="chart-wrap"><canvas id="chart"></canvas></div>
       <div class="cards" id="cards"></div>
+      <div class="ms-wrap" id="msWrap"></div>
+      <div class="lev-wrap" id="levWrap"></div>
       <div class="tbl-wrap">
         <table>
           <thead><tr>
             <th>Scénario</th><th>Contrib./mois</th><th>Taux</th>
-            <th>1er million</th><th>Valeur finale ($&nbsp;aujourd'hui)</th><th>Revenu mensuel net</th>
+            <th>Liberté financière</th><th>Valeur finale ($&nbsp;aujourd'hui)</th><th>Revenu mensuel net</th>
           </tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div class="foot">Projections indicatives · $ d'aujourd'hui (inflation 2%/an) · Revenu net : règle des 4%, impôt ~25%, RRQ/PSV ~1 500$/mois inclus</div>
+      <div class="foot">Projections indicatives · $ d'aujourd'hui (inflation 2%/an) · Jalons et nombre de liberté : règle des 4%, impôt ~25%, portefeuille seul (hors RRQ/PSV), scénario actuel · Revenu à la retraite : RRQ/PSV ~1 500$/mois inclus</div>
     </div>
   </div>
 </div>
@@ -334,12 +434,20 @@ const BASE_RATE = 0.07;
 const INFLATION = 0.02;
 const MAX_EXTRA = 4;
 
+const SWR          = 0.04;   // taux de retrait sécuritaire (règle des 4 %)
+const NET_RATIO    = 0.75;   // net après impôt (~25 %)
+const GOV_INCOME   = 1500;   // RRQ + PSV à 65 ans, $/mois
+const SEARCH_YEARS = 60;     // horizon de recherche des jalons (indépendant du graphique)
+const LEVERS = { contrib: 200, spend: 300, rate: 0.01 };
+const RATIOS = { rent: 0.35, fixed: 0.65, salary: 1.15 };
+
 let extras = [], uid = 1, chart = null;
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 const $ = id => document.getElementById(id);
 const num = id => parseFloat($(id).value) || 0;
 const int = id => parseInt($(id).value)  || 0;
+const amt = (id, fallback) => parseFloat($(id).value) || fallback;
 
 function fmt(v) {
   if (v >= 1e6) return (v/1e6).toFixed(2)+'M$';
@@ -358,13 +466,72 @@ function project(start, contrib, rate, years) {
   return d;
 }
 
-function millionYear(data, y0) {
-  const i = data.findIndex(v => v >= 1e6);
-  return i < 0 ? null : y0 + i;
+// capital → revenu mensuel net (RRQ/PSV inclus : c'est le revenu d'un retraité de 65 ans)
+function income(endVal) {
+  return Math.round(endVal * SWR * NET_RATIO / 12) + GOV_INCOME;
 }
 
-function income(endVal) {
-  return Math.round(endVal * 0.04 * 0.75 / 12) + 1500;
+// revenu mensuel net → capital requis (hors RRQ/PSV : la liberté doit tenir avant 65 ans)
+function freedomNumber(m) {
+  return m > 0 ? Math.round(m * 12 / NET_RATIO / SWR) : 0;
+}
+
+// Cible unique, sortie anticipée. Même récurrence mensuelle que project().
+function monthsToTarget(start, contrib, rate, target) {
+  if (target <= 0) return null;
+  const r = (rate - INFLATION) / 12;
+  let v = start;
+  if (v >= target) return 0;
+  for (let m = 1; m <= SEARCH_YEARS * 12; m++) {
+    v = v * (1 + r) + contrib;
+    if (v >= target) return m;
+  }
+  return null;
+}
+
+// Une seule passe mensuelle évalue tous les jalons en attente : c'est ce qui permet
+// de mélanger seuils fixes (100 k$) et cibles mobiles (Coast FIRE) sans cas particulier.
+function runMilestones(start, contrib, rate, defs) {
+  const r = (rate - INFLATION) / 12;
+  let v = start, paid = start;                 // paid = versements cumulés
+  const out = defs.map(d => ({ ...d, months: null }));
+  const check = m => out.forEach(d => {
+    if (d.months === null && d.test(v, m, paid)) d.months = m;
+  });
+  check(0);
+  for (let m = 1; m <= SEARCH_YEARS * 12; m++) {
+    v = v * (1 + r) + contrib;
+    paid += contrib;
+    check(m);
+  }
+  return out;                                  // months === null ⇒ hors horizon
+}
+
+function milestoneDefs(c) {
+  const rReal = c.rate - INFLATION;
+  const fn    = freedomNumber(c.spend);
+  const defs  = [];
+  const cover = (label, monthly, hero) => {
+    const t = freedomNumber(monthly);
+    if (t > 0) defs.push({ label, hero, test: v => v >= t });
+  };
+
+  defs.push({ label: 'Premier 100 000 $', test: v => v >= 1e5 });
+  cover('Loyer couvert', c.rent);
+  if (c.contrib > 0 && rReal > 0)
+    defs.push({ label: 'Le portefeuille travaille plus que moi',
+                test: v => v * rReal >= c.contrib * 12 });
+  cover('Dépenses fixes couvertes', c.fixed);
+  cover('Demi-liberté — un mi-temps suffit', c.spend * 0.5);
+  if (fn > 0 && rReal > 0 && c.ageEnd > c.age0)
+    defs.push({ label: 'Coast FIRE — je peux cesser de cotiser',
+                test: (v, m) => v >= fn / Math.pow(1 + rReal, Math.max(0, c.ageEnd - c.age0 - m / 12)) });
+  cover('Salaire actuel couvert', c.salary);
+  defs.push({ label: 'Les gains dépassent mes versements',
+              test: (v, m, paid) => paid > 0 && v - paid >= paid });
+  cover('LIBERTÉ', c.spend, true);
+  cover('Liberté grasse', c.spend * 1.5);
+  return defs;
 }
 
 // ── scenario rows ─────────────────────────────────────────────────────────────
@@ -435,6 +602,91 @@ function setRate(id, rate, btn) {
   renderResults();
 }
 
+// ── frise de jalons ───────────────────────────────────────────────────────────
+function renderMilestones(c) {
+  const wrap = $('msWrap');
+  const head = '<div class="ms-head">Jalons</div>';
+  const defs = milestoneDefs(c);
+  const res  = runMilestones(c.start, c.contrib, c.rate, defs);
+  const hit  = res.filter(d => d.months !== null).sort((a, b) => a.months - b.months);
+  const gone = res.filter(d => d.months === null);
+
+  // deux jalons la même année sont empilés sous une seule ligne d'année
+  const groups = [];
+  hit.forEach(d => {
+    const yrs  = Math.ceil(d.months / 12);
+    const key  = d.months === 0 ? 'done' : yrs;
+    const last = groups[groups.length - 1];
+    if (last && last.key === key) last.items.push(d);
+    else groups.push({ key, yrs, months: d.months, items: [d] });
+  });
+
+  const nextIdx = groups.findIndex(g => g.months > 0);
+  const rows = groups.map((g, i) => {
+    const cls  = g.months === 0 ? 'done' : (i === nextIdx ? 'next' : '');
+    const date = g.months === 0 ? 'Atteint' : `${c.y0 + g.yrs} · ${c.age0 + g.yrs} ans`;
+    const lbls = g.items.map(d => `<div${d.hero ? ' class="ms-hero"' : ''}>${d.label}</div>`).join('');
+    return `<div class="ms-row ${cls}"><div class="ms-dot"></div><div class="ms-date">${date}</div><div class="ms-labels">${lbls}</div></div>`;
+  }).join('');
+
+  const never = gone.length
+    ? `<div class="ms-never"><div class="ms-head">Hors horizon (${SEARCH_YEARS} ans)</div>${gone.map(d => `<div>${d.label}</div>`).join('')}</div>`
+    : '';
+
+  wrap.innerHTML = rows
+    ? head + `<div class="ms-list">${rows}</div>` + never
+    : head + '<div class="ms-empty">Aucun jalon atteignable avec ces paramètres.</div>' + never;
+}
+
+// ── leviers : une seule variable change à la fois, mesurée en années gagnées ──
+function renderLevers(c) {
+  const wrap = $('levWrap');
+  const head = '<div class="ms-head">Pour y arriver plus vite</div>';
+  const ref  = monthsToTarget(c.start, c.contrib, c.rate, c.target);
+
+  if (c.target <= 0) {
+    wrap.innerHTML = head + '<div class="ms-empty">Entrez vos dépenses mensuelles pour voir vos leviers.</div>';
+    return;
+  }
+  if (ref === null) {
+    wrap.innerHTML = head + `<div class="ms-empty">La liberté n'est pas atteignable en ${SEARCH_YEARS} ans avec ces paramètres — augmentez vos contributions ou réduisez vos dépenses.</div>`;
+    return;
+  }
+
+  const gain = alt => (alt === null) ? null : (ref - alt) / 12;
+  const rows = [
+    [`+${LEVERS.contrib} $ investis par mois`,
+     gain(monthsToTarget(c.start, c.contrib + LEVERS.contrib, c.rate, c.target))],
+    [`−${LEVERS.spend} $ de dépenses par mois`,
+     c.spend > LEVERS.spend
+       ? gain(monthsToTarget(c.start, c.contrib + LEVERS.spend, c.rate, freedomNumber(c.spend - LEVERS.spend)))
+       : null],
+    [`Rendement ${(c.rate*100).toFixed(0)} % → ${((c.rate + LEVERS.rate)*100).toFixed(0)} %`,
+     gain(monthsToTarget(c.start, c.contrib, c.rate + LEVERS.rate, c.target))]
+  ].filter(([, g]) => g !== null && g >= 0.05);
+
+  wrap.innerHTML = head + (rows.length
+    ? rows.map(([l, g]) => `<div class="lev-row"><div class="lev-lbl">${l}</div><div class="lev-gain">${g.toFixed(1).replace('.', ',')} ans plus tôt</div></div>`).join('')
+    : '<div class="ms-empty">Aucun levier ne change la date de façon mesurable.</div>');
+}
+
+// ── libellé « liberté financière » partagé par les cartes et le tableau ───────
+function freedomCell(months, endV, c) {
+  if (c.target <= 0)   return { big: '—',       small: 'entrez vos dépenses',            td: '—' };
+  if (months === 0)    return { big: 'Atteint', small: 'déjà libre',                     td: 'Atteint' };
+  if (months === null) {
+    const pct = Math.round(endV / c.target * 100);
+    return { big: '—', small: `${pct} % à ${c.ageEnd} ans`, td: `${pct} %` };
+  }
+  const yrs = Math.ceil(months / 12);
+  const dans = yrs === 0 ? 'cette année' : `dans ${yrs} an${yrs > 1 ? 's' : ''}`;
+  return {
+    big:   String(c.y0 + yrs),
+    small: `${c.age0 + yrs} ans · ${dans}`,
+    td:    `${c.y0 + yrs} · ${c.age0 + yrs} ans`
+  };
+}
+
 // ── render ────────────────────────────────────────────────────────────────────
 function renderResults() {
   const start    = num('startVal');
@@ -443,7 +695,23 @@ function renderResults() {
   const ageEnd   = int('endAge')     || 65;
   const y0       = new Date().getFullYear();
   const years    = Math.max(1, ageEnd - age0);
-  const yEnd     = y0 + years;
+
+  // Sous-champs pilotés par placeholder : vide ⇒ ratio, rempli ⇒ saisie.
+  // Rien n'est jamais écrit dans un champ que l'utilisateur pourrait éditer.
+  const spend  = num('monthlySpend');
+  const rent   = amt('rentAmt',   spend * RATIOS.rent);
+  const fixed  = amt('fixedAmt',  spend * RATIOS.fixed);
+  const salary = amt('salaryAmt', spend * RATIOS.salary);
+  [['rentAmt', RATIOS.rent], ['fixedAmt', RATIOS.fixed], ['salaryAmt', RATIOS.salary]]
+    .forEach(([id, r]) => $(id).placeholder = spend > 0 ? Math.round(spend * r).toLocaleString('fr-CA') : '—');
+
+  const target = freedomNumber(spend);
+  const fnEl = $('freedomNum');
+  fnEl.textContent = target > 0 ? target.toLocaleString('fr-CA') + ' $' : '—';
+  fnEl.classList.toggle('empty', target <= 0);
+
+  const ctx0 = { start, contrib: base, rate: BASE_RATE, spend, rent, fixed, salary,
+                 age0, ageEnd, y0, target };
 
   $('baseAmt').textContent = base.toLocaleString('fr-CA') + ' $/mois';
 
@@ -493,16 +761,17 @@ function renderResults() {
       }
     },
     plugins: [{
-      id: 'mLine',
+      id: 'goalLine',
       beforeDraw({ ctx, chartArea: a, scales: sc }) {
-        if (!a) return;
-        const y = sc.y.getPixelForValue(1e6);
+        if (!a || target <= 0) return;
+        const y = sc.y.getPixelForValue(target);
         if (y < a.top || y > a.bottom) return;
+        const txt = fmt(target) + ' · liberté';
         ctx.save();
         ctx.strokeStyle='#C4970A'; ctx.setLineDash([5,4]); ctx.lineWidth=1;
         ctx.beginPath(); ctx.moveTo(a.left,y); ctx.lineTo(a.right,y); ctx.stroke();
-        ctx.fillStyle='#C4970A'; ctx.font='9px DM Mono';
-        ctx.fillText('1 000 000 $', a.right-74, y-4);
+        ctx.fillStyle='#C4970A'; ctx.font='9px DM Mono'; ctx.textAlign='right';
+        ctx.fillText(txt, a.right-4, y-4);
         ctx.restore();
       }
     }]
@@ -513,9 +782,8 @@ function renderResults() {
   cardsEl.innerHTML = '';
   scenarios.forEach((s,i) => {
     const data  = projs[i];
-    const my    = millionYear(data, y0);
-    const ma    = my ? age0 + (my - y0) : null;
     const endV  = data[data.length-1];
+    const fc    = freedomCell(monthsToTarget(start, s.contrib, s.rate, target), endV, ctx0);
     const inc   = income(endV);
     const rLbl  = RATES.find(r => r.v === s.rate)?.l || '';
     const card  = document.createElement('div');
@@ -525,9 +793,9 @@ function renderResults() {
       <div class="card-tag">${s.label} · ${rLbl} (${(s.rate*100).toFixed(0)}%)</div>
       <div class="card-body">
         <div>
-          <div class="card-lbl">1er million</div>
-          <div class="card-big">${my ?? '—'}</div>
-          <div class="card-small">${ma ? `${ma} ans · dans ${my-y0} ans` : 'hors horizon'}</div>
+          <div class="card-lbl">Liberté financière</div>
+          <div class="card-big">${fc.big}</div>
+          <div class="card-small">${fc.small}</div>
         </div>
         <div style="text-align:right">
           <div class="card-lbl">À ${ageEnd} ans · $ d'aujourd'hui</div>
@@ -544,9 +812,8 @@ function renderResults() {
   tbody.innerHTML = '';
   scenarios.forEach((s,i) => {
     const data  = projs[i];
-    const my    = millionYear(data, y0);
-    const ma    = my ? age0 + (my - y0) : null;
     const endV  = data[data.length-1];
+    const fc    = freedomCell(monthsToTarget(start, s.contrib, s.rate, target), endV, ctx0);
     const inc   = income(endV);
     const rLbl  = RATES.find(r => r.v === s.rate)?.l || '';
     const tr    = document.createElement('tr');
@@ -554,16 +821,21 @@ function renderResults() {
       <td><div class="td-row"><span class="td-dot" style="background:${s.color}"></span>${s.label}</div></td>
       <td>${s.contrib.toLocaleString('fr-CA')} $</td>
       <td>${rLbl} (${(s.rate*100).toFixed(0)}%)</td>
-      <td class="td-hi" style="color:${s.color}">${my ? `${my} · ${ma} ans` : '—'}</td>
+      <td class="td-hi" style="color:${s.color}">${fc.td}</td>
       <td class="td-hi" style="color:${s.color}">${fmt(endV)}</td>
       <td class="td-hi" style="color:${s.color}">${fmt(inc)}/mois</td>`;
     tbody.appendChild(tr);
   });
+
+  // ── jalons + leviers : scénario de base uniquement ──
+  renderMilestones(ctx0);
+  renderLevers(ctx0);
 }
 
 function render() { buildExtras(); renderResults(); }
 
-['startVal','monthlyContrib','currentAge','endAge'].forEach(id => $(id).addEventListener('input', render));
+['startVal','monthlyContrib','currentAge','endAge','monthlySpend','rentAmt','fixedAmt','salaryAmt']
+  .forEach(id => $(id).addEventListener('input', render));
 render();
 </script>
 </body>
