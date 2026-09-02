@@ -129,6 +129,10 @@ html, body {
 }
 .field input::-webkit-outer-spin-button,
 .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
+.field input::placeholder { color: var(--muted); opacity: .7; }
+/* les sous-champs affichent une valeur ESTIMÉE en placeholder : l'italique la
+   distingue au premier coup d'œil d'un montant réellement saisi */
+.detail-fields .field input::placeholder { font-style: italic; }
 
 /* ── SCENARIOS ── */
 .scenarios-box {
@@ -250,6 +254,34 @@ details.detail summary:hover { color: var(--text); }
 .detail-fields .field label { color: var(--muted); }
 .detail-hint { font-family: var(--mono); font-size: 8px; color: var(--muted); text-transform: none; letter-spacing: 0; opacity: .75; }
 
+/* ── INFOBULLES ── */
+.field-head { display: flex; align-items: center; gap: 5px; margin-bottom: 4px; }
+.field-head label { margin-bottom: 0; }
+.info {
+  width: 13px; height: 13px; flex-shrink: 0; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border); border-radius: 50%; background: transparent;
+  font-family: var(--mono); font-size: 8px; line-height: 1; color: var(--muted);
+  cursor: pointer; transition: border-color .15s, color .15s;
+}
+.info { position: relative; }
+/* Zone tactile élargie sans grossir la pastille : décalée vers la droite pour ne
+   pas intercepter les clics du <label> (qui donne le focus au champ) */
+.info::after { content: ''; position: absolute; top: -8px; right: -10px; bottom: -6px; left: -5px; }
+.info:hover, .info[aria-expanded="true"] { border-color: var(--gold); color: var(--gold); }
+.info:focus-visible { outline: 1px solid var(--gold); outline-offset: 1px; }
+.tip {
+  margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--surface2);
+  font-family: var(--sans); font-size: 11px; font-weight: 300; line-height: 1.5; color: var(--muted);
+}
+.tip strong { color: var(--text); font-weight: 500; }
+.tip p + p { margin-top: 6px; }
+.tip ul { list-style: none; margin: 6px 0 0; }
+.tip li { position: relative; padding-left: 14px; margin-top: 3px; }
+.tip li::before { position: absolute; left: 0; font-family: var(--mono); font-size: 9px; }
+.tip li.yes::before { content: '\2713'; color: var(--gold); }
+.tip li.no::before  { content: '\2715'; color: var(--muted); }
+
 /* ── MILESTONE TIMELINE ── */
 .ms-wrap {
   background: var(--surface); border: 1px solid var(--border); border-radius: 4px;
@@ -364,8 +396,19 @@ tr:last-child td { border-bottom: none; }
         <div class="lbl">Nombre de liberté</div>
         <div class="freedom-box">
           <div class="field">
-            <label>Dépenses / mois</label>
+            <div class="field-head">
+              <label for="monthlySpend">Dépenses / mois</label>
+              <button type="button" class="info" aria-expanded="false" aria-controls="tipSpend" aria-label="Qu'inclure dans mes dépenses ?">?</button>
+            </div>
             <div class="row"><span>$</span><input type="number" id="monthlySpend" placeholder="4500"></div>
+            <div class="tip" id="tipSpend" hidden>
+              <p><strong>Tout ce qui sort chaque mois — sauf ce que tu investis.</strong></p>
+              <ul>
+                <li class="yes">Loyer, épicerie, assurances, transport, sorties, voyages. Divise par 12 ce qui se paie une fois par année : assurance auto, entretien, impôt foncier, cadeaux.</li>
+                <li class="no">Tes placements. Ils sont déjà dans « Contributions&nbsp;/&nbsp;mois ». Les compter deux fois ferait passer une cible de 1,8&nbsp;M$ à 2,4&nbsp;M$ — tu épargnerais pour financer ton épargne.</li>
+              </ul>
+              <p>Montants <strong>nets</strong>, en dollars d'aujourd'hui : l'impôt et l'inflation sont déjà pris en compte dans le calcul.</p>
+            </div>
           </div>
           <div class="freedom-num" id="freedomNum">—</div>
           <div class="freedom-sub">Règle des 4 % · impôt ~25 % · hors RRQ/PSV</div>
@@ -374,16 +417,41 @@ tr:last-child td { border-bottom: none; }
             <summary>Détailler mes dépenses</summary>
             <div class="detail-fields">
               <div class="field">
-                <label>Loyer <span class="detail-hint">estimé à 35 %</span></label>
+                <div class="field-head">
+                  <label for="rentAmt">Loyer <span class="detail-hint">estimé à 35 %</span></label>
+                  <button type="button" class="info" aria-expanded="false" aria-controls="tipRent" aria-label="Qu'inclure dans le loyer ?">?</button>
+                </div>
                 <div class="row"><span>$</span><input type="number" id="rentAmt" placeholder="—"></div>
+                <div class="tip" id="tipRent" hidden>
+                  <p>Loyer, ou hypothèque + taxes municipales.</p>
+                  <p>Si ton hypothèque sera remboursée <strong>avant</strong> ta date de liberté, ne compte que les taxes, l'assurance et l'entretien : sinon tu finances un paiement que tu n'auras plus.</p>
+                </div>
               </div>
               <div class="field">
-                <label>Dépenses fixes <span class="detail-hint">estimé à 65 %</span></label>
+                <div class="field-head">
+                  <label for="fixedAmt">Dépenses fixes <span class="detail-hint">estimé à 65 %</span></label>
+                  <button type="button" class="info" aria-expanded="false" aria-controls="tipFixed" aria-label="Différence entre dépenses et dépenses fixes ?">?</button>
+                </div>
                 <div class="row"><span>$</span><input type="number" id="fixedAmt" placeholder="—"></div>
+                <div class="tip" id="tipFixed" hidden>
+                  <p><strong>La portion incompressible</strong> : ce que tu paies même sans un dollar de revenu. C'est un <strong>sous-ensemble</strong> de tes dépenses, pas un montant à part.</p>
+                  <ul>
+                    <li class="yes">Logement, assurances, Hydro, télécom, épicerie de base, transport essentiel, remboursements de dettes.</li>
+                    <li class="no">Restaurants, voyages, loisirs, abonnements — tout ce que tu couperais en cas de coup dur.</li>
+                  </ul>
+                  <p>Le jalon correspondant marque le moment où perdre un contrat cesse d'être une urgence.</p>
+                </div>
               </div>
               <div class="field">
-                <label>Salaire net / mois <span class="detail-hint">estimé à 115 %</span></label>
+                <div class="field-head">
+                  <label for="salaryAmt">Salaire net / mois <span class="detail-hint">estimé à 115 %</span></label>
+                  <button type="button" class="info" aria-expanded="false" aria-controls="tipSalary" aria-label="Quel salaire inscrire ?">?</button>
+                </div>
                 <div class="row"><span>$</span><input type="number" id="salaryAmt" placeholder="—"></div>
+                <div class="tip" id="tipSalary" hidden>
+                  <p>Ce que tu <strong>touches réellement</strong>, après impôt et déductions — pas ton brut, pas ta facturation.</p>
+                  <p>Normalement supérieur à tes dépenses : l'écart, c'est ce que tu investis. Le jalon « salaire couvert » tombe donc après la liberté.</p>
+                </div>
               </div>
             </div>
           </details>
@@ -833,6 +901,28 @@ function renderResults() {
 }
 
 function render() { buildExtras(); renderResults(); }
+
+// ── infobulles : une seule ouverte à la fois ─────────────────────────────────
+function closeTips(except) {
+  document.querySelectorAll('.info[aria-expanded="true"]').forEach(b => {
+    if (b === except) return;
+    b.setAttribute('aria-expanded', 'false');
+    $(b.getAttribute('aria-controls')).hidden = true;
+  });
+}
+
+document.addEventListener('click', e => {
+  if (e.target.closest('.tip')) return;            // laisser sélectionner le texte
+  const btn = e.target.closest('.info');
+  if (!btn) { closeTips(); return; }               // clic ailleurs : tout refermer
+  const tip  = $(btn.getAttribute('aria-controls'));
+  const open = btn.getAttribute('aria-expanded') === 'true';
+  closeTips(btn);
+  btn.setAttribute('aria-expanded', String(!open));
+  tip.hidden = open;
+});
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTips(); });
 
 ['startVal','monthlyContrib','currentAge','endAge','monthlySpend','rentAmt','fixedAmt','salaryAmt']
   .forEach(id => $(id).addEventListener('input', render));
