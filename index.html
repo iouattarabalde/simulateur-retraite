@@ -130,10 +130,6 @@ html, body {
 .field input::-webkit-outer-spin-button,
 .field input::-webkit-inner-spin-button { -webkit-appearance: none; }
 .field input::placeholder { color: var(--muted); opacity: .7; }
-/* les sous-champs affichent une valeur ESTIMÉE en placeholder : l'italique la
-   distingue au premier coup d'œil d'un montant réellement saisi */
-.detail-fields .field input::placeholder { font-style: italic; }
-
 /* ── SCENARIOS ── */
 .scenarios-box {
   background: var(--surface);
@@ -238,21 +234,7 @@ html, body {
 .freedom-num { font-family: var(--serif); font-size: 30px; font-weight: 900; color: var(--gold); line-height: 1; margin-top: 11px; }
 .freedom-num.empty { color: var(--border); }
 .freedom-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); margin-top: 4px; }
-.freedom-box .field { margin-bottom: 0; }
-
-details.detail { margin-top: 11px; border-top: 1px solid var(--surface2); padding-top: 9px; }
-details.detail summary {
-  font-family: var(--mono); font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
-  color: var(--muted); cursor: pointer; list-style: none; display: flex; align-items: center; gap: 5px;
-}
-details.detail summary::-webkit-details-marker { display: none; }
-details.detail summary::before { content: '\25B8'; transition: transform .15s; font-size: 8px; }
-details.detail[open] summary::before { transform: rotate(90deg); }
-details.detail summary:hover { color: var(--text); }
-.detail-fields { display: flex; flex-direction: column; gap: 7px; margin-top: 9px; }
-.detail-fields .field input { font-size: 15px; }
-.detail-fields .field label { color: var(--muted); }
-.detail-hint { font-family: var(--mono); font-size: 8px; color: var(--muted); text-transform: none; letter-spacing: 0; opacity: .75; }
+.freedom-fields { display: flex; flex-direction: column; gap: 7px; }
 
 /* ── RÉINITIALISATION ── */
 .reset-btn {
@@ -393,7 +375,7 @@ tr:last-child td { border-bottom: none; }
           </div>
           <div class="field">
             <label>Âge actuel</label>
-            <div class="row"><input type="number" id="currentAge" value="18" placeholder="18"><span>ans</span></div>
+            <div class="row"><input type="number" id="currentAge" value="29" placeholder="29"><span>ans</span></div>
           </div>
           <div class="field">
             <label>Retraite</label>
@@ -403,68 +385,53 @@ tr:last-child td { border-bottom: none; }
       </div>
 
       <div>
-        <div class="lbl">Nombre de liberté</div>
+        <div class="lbl">Freedom Number</div>
         <div class="freedom-box">
-          <div class="field">
-            <div class="field-head">
-              <label for="monthlySpend">Dépenses / mois</label>
-              <button type="button" class="info" aria-expanded="false" aria-controls="tipSpend" aria-label="Qu'inclure dans mes dépenses ?">?</button>
+          <div class="freedom-fields">
+
+            <div class="field">
+              <div class="field-head">
+                <label for="salaryAmt">Salaire net / mois</label>
+                <button type="button" class="info" aria-expanded="false" aria-controls="tipSalary" aria-label="Quel salaire inscrire ?">?</button>
+              </div>
+              <div class="row"><span>$</span><input type="number" id="salaryAmt" placeholder="5000"></div>
+              <div class="tip" id="tipSalary" hidden>
+                <p>Ce que tu <strong>touches réellement</strong>, après impôt et déductions — pas ton brut, pas ta facturation.</p>
+                <p>Il ne change pas ton Freedom Number : il fixe le milestone « salaire actuel couvert », le moment où le portefeuille remplace ton revenu au complet — donc après la liberté.</p>
+              </div>
             </div>
-            <div class="row"><span>$</span><input type="number" id="monthlySpend" placeholder="4500"></div>
-            <div class="tip" id="tipSpend" hidden>
-              <p><strong>Tout ce qui sort chaque mois — sauf ce que tu investis.</strong></p>
-              <ul>
-                <li class="yes">Loyer, épicerie, assurances, transport, sorties, voyages. Divise par 12 ce qui se paie une fois par année : assurance auto, entretien, impôt foncier, cadeaux.</li>
-                <li class="no">Tes placements. Ils sont déjà dans « Contributions&nbsp;/&nbsp;mois ». Les compter deux fois ferait passer une cible de 1,8&nbsp;M$ à 2,4&nbsp;M$ — tu épargnerais pour financer ton épargne.</li>
-              </ul>
-              <p>Montants <strong>nets</strong>, en dollars d'aujourd'hui : l'impôt et l'inflation sont déjà pris en compte dans le calcul.</p>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="rentAmt">Loyer</label>
+                <button type="button" class="info" aria-expanded="false" aria-controls="tipRent" aria-label="Qu'inclure dans le loyer ?">?</button>
+              </div>
+              <div class="row"><span>$</span><input type="number" id="rentAmt" placeholder="1200"></div>
+              <div class="tip" id="tipRent" hidden>
+                <p>Loyer, ou hypothèque + taxes municipales. Il est <strong>compris</strong> dans tes dépenses fixes : ne l'ajoute pas deux fois, ici il sert uniquement au milestone « loyer couvert ».</p>
+                <p>Si ton hypothèque sera remboursée <strong>avant</strong> ta date de liberté, ne compte que les taxes, l'assurance et l'entretien : sinon tu finances un paiement que tu n'auras plus.</p>
+              </div>
             </div>
+
+            <div class="field">
+              <div class="field-head">
+                <label for="fixedAmt">Dépenses fixes</label>
+                <button type="button" class="info" aria-expanded="false" aria-controls="tipFixed" aria-label="Qu'inclure dans les dépenses fixes ?">?</button>
+              </div>
+              <div class="row"><span>$</span><input type="number" id="fixedAmt" placeholder="3500"></div>
+              <div class="tip" id="tipFixed" hidden>
+                <p><strong>La portion incompressible</strong> : ce que tu paies même sans un dollar de revenu. C'est ce montant qui fixe ton Freedom Number.</p>
+                <ul>
+                  <li class="yes">Logement, assurances, Hydro, télécom, épicerie de base, transport essentiel, remboursements de dettes. Divise par 12 ce qui se paie une fois par année.</li>
+                  <li class="no">Tes placements. Ils sont déjà dans « Contributions&nbsp;/&nbsp;mois » : les compter ici gonflerait ta cible d'autant — tu épargnerais pour financer ton épargne.</li>
+                </ul>
+                <p>Restaurants, voyages et loisirs n'y sont pas non plus : le milestone « liberté grasse » (×&nbsp;1,5) est là pour eux. Montants <strong>nets</strong>, en dollars d'aujourd'hui : l'impôt et l'inflation sont déjà pris en compte dans le calcul.</p>
+              </div>
+            </div>
+
           </div>
           <div class="freedom-num" id="freedomNum">—</div>
-          <div class="freedom-sub">Règle des 4 % · impôt ~25 % · hors RRQ/PSV</div>
-
-          <details class="detail" id="spendDetail">
-            <summary>Détailler mes dépenses</summary>
-            <div class="detail-fields">
-              <div class="field">
-                <div class="field-head">
-                  <label for="rentAmt">Loyer <span class="detail-hint">estimé à 35 %</span></label>
-                  <button type="button" class="info" aria-expanded="false" aria-controls="tipRent" aria-label="Qu'inclure dans le loyer ?">?</button>
-                </div>
-                <div class="row"><span>$</span><input type="number" id="rentAmt" placeholder="—"></div>
-                <div class="tip" id="tipRent" hidden>
-                  <p>Loyer, ou hypothèque + taxes municipales.</p>
-                  <p>Si ton hypothèque sera remboursée <strong>avant</strong> ta date de liberté, ne compte que les taxes, l'assurance et l'entretien : sinon tu finances un paiement que tu n'auras plus.</p>
-                </div>
-              </div>
-              <div class="field">
-                <div class="field-head">
-                  <label for="fixedAmt">Dépenses fixes <span class="detail-hint">estimé à 65 %</span></label>
-                  <button type="button" class="info" aria-expanded="false" aria-controls="tipFixed" aria-label="Différence entre dépenses et dépenses fixes ?">?</button>
-                </div>
-                <div class="row"><span>$</span><input type="number" id="fixedAmt" placeholder="—"></div>
-                <div class="tip" id="tipFixed" hidden>
-                  <p><strong>La portion incompressible</strong> : ce que tu paies même sans un dollar de revenu. C'est un <strong>sous-ensemble</strong> de tes dépenses, pas un montant à part.</p>
-                  <ul>
-                    <li class="yes">Logement, assurances, Hydro, télécom, épicerie de base, transport essentiel, remboursements de dettes.</li>
-                    <li class="no">Restaurants, voyages, loisirs, abonnements — tout ce que tu couperais en cas de coup dur.</li>
-                  </ul>
-                  <p>Le jalon correspondant marque le moment où perdre un contrat cesse d'être une urgence.</p>
-                </div>
-              </div>
-              <div class="field">
-                <div class="field-head">
-                  <label for="salaryAmt">Salaire net / mois <span class="detail-hint">estimé à 115 %</span></label>
-                  <button type="button" class="info" aria-expanded="false" aria-controls="tipSalary" aria-label="Quel salaire inscrire ?">?</button>
-                </div>
-                <div class="row"><span>$</span><input type="number" id="salaryAmt" placeholder="—"></div>
-                <div class="tip" id="tipSalary" hidden>
-                  <p>Ce que tu <strong>touches réellement</strong>, après impôt et déductions — pas ton brut, pas ta facturation.</p>
-                  <p>Normalement supérieur à tes dépenses : l'écart, c'est ce que tu investis. Le jalon « salaire couvert » tombe donc après la liberté.</p>
-                </div>
-              </div>
-            </div>
-          </details>
+          <div class="freedom-sub">Dépenses fixes · règle des 4 % · impôt ~25 % · hors RRQ/PSV</div>
         </div>
       </div>
 
@@ -502,7 +469,7 @@ tr:last-child td { border-bottom: none; }
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div class="foot">Projections indicatives · $ d'aujourd'hui (inflation 2%/an) · Jalons et nombre de liberté : règle des 4%, impôt ~25%, portefeuille seul (hors RRQ/PSV), scénario actuel · Revenu à la retraite : RRQ/PSV ~1 500$/mois inclus</div>
+      <div class="foot">Projections indicatives · $ d'aujourd'hui (inflation 2%/an) · Milestones et Freedom Number : règle des 4%, impôt ~25%, portefeuille seul (hors RRQ/PSV), scénario actuel · Revenu à la retraite : RRQ/PSV ~1 500$/mois inclus</div>
     </div>
   </div>
 </div>
@@ -517,13 +484,12 @@ const MAX_EXTRA = 4;
 const SWR          = 0.04;   // taux de retrait sécuritaire (règle des 4 %)
 const NET_RATIO    = 0.75;   // net après impôt (~25 %)
 const GOV_INCOME   = 1500;   // RRQ + PSV à 65 ans, $/mois
-const SEARCH_YEARS = 60;     // horizon de recherche des jalons (indépendant du graphique)
+const SEARCH_YEARS = 60;     // horizon de recherche des milestones (indépendant du graphique)
 const LEVERS = { contrib: 200, spend: 300, rate: 0.01 };
-const RATIOS = { rent: 0.35, fixed: 0.65, salary: 1.15 };
 
 const STORE_KEY = 'simulateur-retraite:v1';
 const FIELDS = ['startVal','monthlyContrib','currentAge','endAge',
-                'monthlySpend','rentAmt','fixedAmt','salaryAmt'];
+                'salaryAmt','rentAmt','fixedAmt'];
 
 let extras = [], uid = 1, chart = null;
 
@@ -531,7 +497,6 @@ let extras = [], uid = 1, chart = null;
 const $ = id => document.getElementById(id);
 const num = id => parseFloat($(id).value) || 0;
 const int = id => parseInt($(id).value)  || 0;
-const amt = (id, fallback) => parseFloat($(id).value) || fallback;
 
 function fmt(v) {
   if (v >= 1e6) return (v/1e6).toFixed(2)+'M$';
@@ -573,7 +538,7 @@ function monthsToTarget(start, contrib, rate, target) {
   return null;
 }
 
-// Une seule passe mensuelle évalue tous les jalons en attente : c'est ce qui permet
+// Une seule passe mensuelle évalue tous les milestones en attente : c'est ce qui permet
 // de mélanger seuils fixes (100 k$) et cibles mobiles (Coast FIRE) sans cas particulier.
 function runMilestones(start, contrib, rate, defs) {
   const r = (rate - INFLATION) / 12;
@@ -593,7 +558,7 @@ function runMilestones(start, contrib, rate, defs) {
 
 function milestoneDefs(c) {
   const rReal = c.rate - INFLATION;
-  const fn    = freedomNumber(c.spend);
+  const fn    = freedomNumber(c.fixed);
   const defs  = [];
   const cover = (label, monthly, hero) => {
     const t = freedomNumber(monthly);
@@ -605,16 +570,15 @@ function milestoneDefs(c) {
   if (c.contrib > 0 && rReal > 0)
     defs.push({ label: 'Le portefeuille travaille plus que moi',
                 test: v => v * rReal >= c.contrib * 12 });
-  cover('Dépenses fixes couvertes', c.fixed);
-  cover('Demi-liberté — un mi-temps suffit', c.spend * 0.5);
+  cover('Demi-liberté — un mi-temps suffit', c.fixed * 0.5);
   if (fn > 0 && rReal > 0 && c.ageEnd > c.age0)
     defs.push({ label: 'Coast FIRE — je peux cesser de cotiser',
                 test: (v, m) => v >= fn / Math.pow(1 + rReal, Math.max(0, c.ageEnd - c.age0 - m / 12)) });
   cover('Salaire actuel couvert', c.salary);
   defs.push({ label: 'Les gains dépassent mes versements',
               test: (v, m, paid) => paid > 0 && v - paid >= paid });
-  cover('LIBERTÉ', c.spend, true);
-  cover('Liberté grasse', c.spend * 1.5);
+  cover('LIBERTÉ — dépenses fixes couvertes', c.fixed, true);
+  cover('Liberté grasse', c.fixed * 1.5);
   return defs;
 }
 
@@ -686,16 +650,16 @@ function setRate(id, rate, btn) {
   renderResults();
 }
 
-// ── frise de jalons ───────────────────────────────────────────────────────────
+// ── frise de milestones ───────────────────────────────────────────────────────
 function renderMilestones(c) {
   const wrap = $('msWrap');
-  const head = '<div class="ms-head">Jalons</div>';
+  const head = '<div class="ms-head">Milestones</div>';
   const defs = milestoneDefs(c);
   const res  = runMilestones(c.start, c.contrib, c.rate, defs);
   const hit  = res.filter(d => d.months !== null).sort((a, b) => a.months - b.months);
   const gone = res.filter(d => d.months === null);
 
-  // deux jalons la même année sont empilés sous une seule ligne d'année
+  // deux milestones la même année sont empilés sous une seule ligne d'année
   const groups = [];
   hit.forEach(d => {
     const yrs  = Math.ceil(d.months / 12);
@@ -719,7 +683,7 @@ function renderMilestones(c) {
 
   wrap.innerHTML = rows
     ? head + `<div class="ms-list">${rows}</div>` + never
-    : head + '<div class="ms-empty">Aucun jalon atteignable avec ces paramètres.</div>' + never;
+    : head + '<div class="ms-empty">Aucun milestone atteignable avec ces paramètres.</div>' + never;
 }
 
 // ── leviers : une seule variable change à la fois, mesurée en années gagnées ──
@@ -729,7 +693,7 @@ function renderLevers(c) {
   const ref  = monthsToTarget(c.start, c.contrib, c.rate, c.target);
 
   if (c.target <= 0) {
-    wrap.innerHTML = head + '<div class="ms-empty">Entrez vos dépenses mensuelles pour voir vos leviers.</div>';
+    wrap.innerHTML = head + '<div class="ms-empty">Entrez vos dépenses fixes pour voir vos leviers.</div>';
     return;
   }
   if (ref === null) {
@@ -741,9 +705,9 @@ function renderLevers(c) {
   const rows = [
     [`+${LEVERS.contrib} $ investis par mois`,
      gain(monthsToTarget(c.start, c.contrib + LEVERS.contrib, c.rate, c.target))],
-    [`−${LEVERS.spend} $ de dépenses par mois`,
-     c.spend > LEVERS.spend
-       ? gain(monthsToTarget(c.start, c.contrib + LEVERS.spend, c.rate, freedomNumber(c.spend - LEVERS.spend)))
+    [`−${LEVERS.spend} $ de dépenses fixes par mois`,
+     c.fixed > LEVERS.spend
+       ? gain(monthsToTarget(c.start, c.contrib + LEVERS.spend, c.rate, freedomNumber(c.fixed - LEVERS.spend)))
        : null],
     [`Rendement ${(c.rate*100).toFixed(0)} % → ${((c.rate + LEVERS.rate)*100).toFixed(0)} %`,
      gain(monthsToTarget(c.start, c.contrib, c.rate + LEVERS.rate, c.target))]
@@ -756,7 +720,7 @@ function renderLevers(c) {
 
 // ── libellé « liberté financière » partagé par les cartes et le tableau ───────
 function freedomCell(months, endV, c) {
-  if (c.target <= 0)   return { big: '—',       small: 'entrez vos dépenses',            td: '—' };
+  if (c.target <= 0)   return { big: '—',       small: 'entrez vos dépenses fixes',      td: '—' };
   if (months === 0)    return { big: 'Atteint', small: 'déjà libre',                     td: 'Atteint' };
   if (months === null) {
     const pct = Math.round(endV / c.target * 100);
@@ -775,26 +739,24 @@ function freedomCell(months, endV, c) {
 function renderResults() {
   const start    = num('startVal');
   const base     = num('monthlyContrib');
-  const age0     = int('currentAge') || 18;
+  const age0     = int('currentAge') || 29;
   const ageEnd   = int('endAge')     || 65;
   const y0       = new Date().getFullYear();
   const years    = Math.max(1, ageEnd - age0);
 
-  // Sous-champs pilotés par placeholder : vide ⇒ ratio, rempli ⇒ saisie.
-  // Rien n'est jamais écrit dans un champ que l'utilisateur pourrait éditer.
-  const spend  = num('monthlySpend');
-  const rent   = amt('rentAmt',   spend * RATIOS.rent);
-  const fixed  = amt('fixedAmt',  spend * RATIOS.fixed);
-  const salary = amt('salaryAmt', spend * RATIOS.salary);
-  [['rentAmt', RATIOS.rent], ['fixedAmt', RATIOS.fixed], ['salaryAmt', RATIOS.salary]]
-    .forEach(([id, r]) => $(id).placeholder = spend > 0 ? Math.round(spend * r).toLocaleString('fr-CA') : '—');
+  // Trois montants saisis directement. Le loyer est COMPRIS dans les dépenses
+  // fixes (jamais additionné) : il ne sert qu'au milestone « loyer couvert ».
+  // Ce sont les dépenses fixes, et elles seules, qui fixent la cible.
+  const salary = num('salaryAmt');
+  const rent   = num('rentAmt');
+  const fixed  = num('fixedAmt');
 
-  const target = freedomNumber(spend);
+  const target = freedomNumber(fixed);
   const fnEl = $('freedomNum');
   fnEl.textContent = target > 0 ? target.toLocaleString('fr-CA') + ' $' : '—';
   fnEl.classList.toggle('empty', target <= 0);
 
-  const ctx0 = { start, contrib: base, rate: BASE_RATE, spend, rent, fixed, salary,
+  const ctx0 = { start, contrib: base, rate: BASE_RATE, rent, fixed, salary,
                  age0, ageEnd, y0, target };
 
   $('baseAmt').textContent = base.toLocaleString('fr-CA') + ' $/mois';
@@ -911,7 +873,7 @@ function renderResults() {
     tbody.appendChild(tr);
   });
 
-  // ── jalons + leviers : scénario de base uniquement ──
+  // ── milestones + leviers : scénario de base uniquement ──
   renderMilestones(ctx0);
   renderLevers(ctx0);
 
@@ -926,12 +888,11 @@ function render() { buildExtras(); renderResults(); }
 function save() {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify({
-      v: 1,
-      // on stocke la CHAÎNE brute, pas un nombre calculé : un sous-champ laissé
-      // vide doit le rester au rechargement, sinon le ratio se fige en dur
+      v: 2,
+      // on stocke la CHAÎNE brute, pas un nombre calculé : un champ laissé vide
+      // doit le rester au rechargement
       fields: Object.fromEntries(FIELDS.map(id => [id, $(id).value])),
-      extras: extras.map(s => ({ extra: s.extra, rate: s.rate })),
-      detail: $('spendDetail').open
+      extras: extras.map(s => ({ extra: s.extra, rate: s.rate }))
     }));
   } catch (e) { /* stockage indisponible : on continue sans sauvegarder */ }
 }
@@ -940,12 +901,19 @@ function load() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); }
   catch (e) { return; }                       // JSON corrompu ou accès refusé
-  if (!d || d.v !== 1) return;                // version inconnue : on ignore
+  if (!d || (d.v !== 1 && d.v !== 2)) return;  // version inconnue : on ignore
 
   if (d.fields) FIELDS.forEach(id => {
     const v = d.fields[id];
     if (typeof v === 'string') $(id).value = v;
   });
+
+  // v1 ne connaissait qu'un montant global, dont loyer / fixes / salaire n'étaient
+  // que des estimations AFFICHÉES. On les matérialise avec les mêmes ratios : l'écran
+  // reste identique au rechargement, et les montants deviennent enfin éditables.
+  const spend = d.v === 1 ? parseFloat(d.fields && d.fields.monthlySpend) : NaN;
+  if (spend > 0) [['salaryAmt', 1.15], ['rentAmt', 0.35], ['fixedAmt', 0.65]]
+    .forEach(([id, r]) => { if (!$(id).value) $(id).value = Math.round(spend * r); });
 
   if (Array.isArray(d.extras)) {
     extras = d.extras.slice(0, MAX_EXTRA).map(e => ({
@@ -956,7 +924,6 @@ function load() {
     }));
   }
 
-  if (d.detail === true) $('spendDetail').open = true;
 }
 
 function resetAll() {
@@ -988,7 +955,6 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeTips(); });
 
 FIELDS.forEach(id => $(id).addEventListener('input', render));
-$('spendDetail').addEventListener('toggle', save);   // n'appelle pas render()
 
 load();
 render();
