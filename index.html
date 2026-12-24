@@ -469,7 +469,7 @@ tr:last-child td { border-bottom: none; }
           <tbody id="tbody"></tbody>
         </table>
       </div>
-      <div class="foot">Projections indicatives · $ d'aujourd'hui (inflation 2%/an) · Milestones et Freedom Number : règle des 4%, impôt ~25%, portefeuille seul (hors RRQ/PSV), scénario actuel · Revenu à la retraite : RRQ/PSV ~1 500$/mois inclus</div>
+      <div class="foot">Projections indicatives · $ d'aujourd'hui (inflation 2%/an) · Milestones et Freedom Number : règle des 4%, impôt ~25%, portefeuille seul (hors RRQ/PSV), scénario actuel · Revenu à la retraite : RRQ/PSV ~1 500$/mois inclus à partir de 65 ans</div>
     </div>
   </div>
 </div>
@@ -484,6 +484,7 @@ const MAX_EXTRA = 4;
 const SWR          = 0.04;   // taux de retrait sécuritaire (règle des 4 %)
 const NET_RATIO    = 0.75;   // net après impôt (~25 %)
 const GOV_INCOME   = 1500;   // RRQ + PSV à 65 ans, $/mois
+const GOV_AGE      = 65;     // la PSV ne se verse pas avant : une retraite à 55 ans vit du portefeuille seul
 const SEARCH_YEARS = 60;     // horizon de recherche des milestones (indépendant du graphique)
 const LEVERS = { contrib: 200, spend: 300, rate: 0.01 };
 
@@ -515,9 +516,9 @@ function project(start, contrib, rate, years) {
   return d;
 }
 
-// capital → revenu mensuel net (RRQ/PSV inclus : c'est le revenu d'un retraité de 65 ans)
-function income(endVal) {
-  return Math.round(endVal * SWR * NET_RATIO / 12) + GOV_INCOME;
+// capital → revenu mensuel net à cet âge (RRQ/PSV inclus à partir de 65 ans seulement)
+function income(endVal, age) {
+  return Math.round(endVal * SWR * NET_RATIO / 12) + (age >= GOV_AGE ? GOV_INCOME : 0);
 }
 
 // revenu mensuel net → capital requis (hors RRQ/PSV : la liberté doit tenir avant 65 ans)
@@ -830,7 +831,7 @@ function renderResults() {
     const data  = projs[i];
     const endV  = data[data.length-1];
     const fc    = freedomCell(monthsToTarget(start, s.contrib, s.rate, target), endV, ctx0);
-    const inc   = income(endV);
+    const inc   = income(endV, ageEnd);
     const rLbl  = RATES.find(r => r.v === s.rate)?.l || '';
     const card  = document.createElement('div');
     card.className = 'card';
@@ -846,7 +847,7 @@ function renderResults() {
         <div style="text-align:right">
           <div class="card-lbl">À ${ageEnd} ans · $ d'aujourd'hui</div>
           <div class="card-big">${fmt(endV)}</div>
-          <div class="card-income">${fmt(inc)}/mois net</div>
+          <div class="card-income">${fmt(inc)}/mois net</div>${ageEnd < GOV_AGE ? '<div class="card-small">hors RRQ/PSV</div>' : ''}
         </div>
       </div>`;
     cardsEl.appendChild(card);
@@ -860,7 +861,7 @@ function renderResults() {
     const data  = projs[i];
     const endV  = data[data.length-1];
     const fc    = freedomCell(monthsToTarget(start, s.contrib, s.rate, target), endV, ctx0);
-    const inc   = income(endV);
+    const inc   = income(endV, ageEnd);
     const rLbl  = RATES.find(r => r.v === s.rate)?.l || '';
     const tr    = document.createElement('tr');
     tr.innerHTML = `

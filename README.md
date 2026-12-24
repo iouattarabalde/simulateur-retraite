@@ -25,14 +25,14 @@ Les projections sont indicatives. Elles reposent sur :
 | Capitalisation | mensuelle, contributions versées en fin de mois |
 | Retrait à la retraite | règle des 4 % |
 | Impôt sur le retrait | ~25 % |
-| RRQ + PSV | ~1 500 $ / mois, ajoutés au revenu net |
+| RRQ + PSV | ~1 500 $ / mois, ajoutés au revenu net **à partir de 65 ans** |
 
 Le calcul utilise le **taux réel** (rendement − inflation), donc tous les montants affichés
 sont déjà en dollars d'aujourd'hui — aucune correction supplémentaire à faire.
 
 ## Notes techniques
 
-Un seul fichier HTML/JS, aucune étape de build, tout s'exécute côté client — aucune donnée
+`node --test` vérifie les calculs. Un seul fichier HTML/JS, aucune étape de build, tout s'exécute côté client — aucune donnée
 n'est envoyée nulle part. Ouvrir `index.html` dans un navigateur suffit.
 
 Chart.js 4.4.1 est inclus dans `vendor/` (licence MIT, bannière d'origine conservée) plutôt
